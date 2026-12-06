@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8202f">
+<title>Secret Santa</title>
+<style>
+:root{--red:#c8202f;--red-d:#a31925;--ink:#1b2433;--mute:#667085;--line:#dde4ec;--bg:#eef3f8;--card:#fff;--field:#fff;--press:#f2f5f9;
+--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--ink:#eef2f7;--mute:#9aa6b6;--line:#2b3646;--bg:#0e141c;--card:#17202c;--field:#0e141c;--press:#1f2a39}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;font-family:var(--sys);color:var(--ink);background:var(--bg);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);-webkit-tap-highlight-color:transparent;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:22px 16px 40px}
+.brand{text-align:center;margin:4px 0 20px}
+.santa{width:136px;height:136px;display:block;margin:0 auto 10px;overflow:visible}
+h1{font-size:1.9rem;font-weight:700;letter-spacing:-.01em;margin:0}
+h2{font-size:1.25rem;font-weight:700;margin:0 0 4px;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px}
+label{display:block;font-weight:600;font-size:.9rem;margin:16px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:48px}
+textarea{min-height:140px;resize:vertical;line-height:1.5}
+:focus-visible{outline:3px solid rgba(200,32,47,.45);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{color:var(--mute);font-size:.88rem;margin:6px 0 0}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600;font-size:1rem;min-height:50px;padding:0 22px}
+.btn:active{background:var(--red-d)}
+.btn.full{width:100%;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:active{background:var(--press)}
+.btn.small{min-height:38px;font-size:.9rem;padding:0 14px;border-radius:10px}
+.err{color:var(--red);font-weight:600;margin:12px 0 0;min-height:1.2em;font-size:.92rem}
+.foot{margin-top:30px;text-align:center}
+#snow{display:inline-block;padding:10px 14px;color:var(--mute);opacity:.5;user-select:none;-webkit-user-select:none}
+.hidden{display:none!important}
+.center{text-align:center}
+.names{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.namebtn{width:100%;text-align:left;font-weight:600;font-size:1.1rem;min-height:58px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px;overflow-wrap:anywhere}
+.namebtn:active{background:var(--press)}
+.namebtn:disabled{background:transparent;color:var(--mute);cursor:default}
+.namebtn:disabled .nm{text-decoration:line-through}
+.namebtn .ck{font-weight:500;font-size:.85rem;white-space:nowrap;color:var(--mute)}
+.count{font-weight:600;color:var(--mute);margin:4px 0 0;font-size:.92rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.big{font-size:1.3rem;font-weight:700;margin:0}
+.result{text-align:center;margin-top:14px;animation:fade .45s ease both}
+.result .lead,.result .meta{color:var(--mute);margin:0}
+.result .who{font-size:clamp(2.2rem,11vw,3.2rem);font-weight:800;line-height:1.05;margin:8px 0 12px;color:var(--red);overflow-wrap:anywhere}
+@keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.code{font-size:2.6rem;font-weight:800;letter-spacing:.25em;color:var(--red);text-align:center;margin:8px 0;padding-left:.25em}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:.92rem;margin:16px 0 0}
+.chk input{width:22px;height:22px;margin-top:1px;flex:none}
+#jcode{text-transform:uppercase;letter-spacing:.3em;font-weight:700;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0))}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 16px;font-weight:600}
+.tab.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.prow,.phead{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;margin:8px 0}
+.prow select{padding:8px 6px;font-size:.9rem;min-height:40px}
+.phead{font-size:.8rem;color:var(--mute);margin-top:14px}
+.status{margin:14px 0 0;font-weight:600}
+.status.ok{color:#1f8a52}.status.bad{color:var(--red)}
+.rl{list-style:none;margin:14px 0 0;padding:0}
+.rl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rl li:last-child{border-bottom:0}
+.rl .n{font-weight:600;overflow-wrap:anywhere}
+.arrow{color:var(--mute);margin:0 6px}
+.dn{color:var(--mute);font-weight:400;font-size:.85rem;margin-left:6px}
+.santa .head{transform-origin:100px 185px;animation:bob 3.4s ease-in-out infinite alternate}
+.santa .tip{transform-origin:104px 26px;animation:sway 2.6s ease-in-out infinite alternate}
+.santa .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.santa .flake{animation:fall linear infinite}
+@keyframes bob{from{transform:rotate(-2.2deg) translateY(1px)}to{transform:rotate(2.2deg) translateY(-3px)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(215px)}}
+@media (prefers-reduced-motion:reduce){.santa *,.result{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand" id="brand">
+<svg class="santa" viewBox="0 0 200 200" role="img" aria-label="Santa Claus">
+<defs><clipPath id="b"><circle cx="100" cy="100" r="96"/></clipPath></defs>
+<g clip-path="url(#b)">
+<circle cx="100" cy="100" r="96" fill="#dce8f4"/>
+<g fill="#fff">
+<circle class="flake" cx="26" cy="-8" r="3" style="animation-duration:5.5s;animation-delay:-1s"/>
+<circle class="flake" cx="56" cy="-8" r="2" style="animation-duration:4.2s;animation-delay:-3s"/>
+<circle class="flake" cx="88" cy="-8" r="3.2" style="animation-duration:6.4s;animation-delay:-5s"/>
+<circle class="flake" cx="124" cy="-8" r="2.2" style="animation-duration:4.8s;animation-delay:-2s"/>
+<circle class="flake" cx="156" cy="-8" r="3" style="animation-duration:5.9s;animation-delay:-4s"/>
+<circle class="flake" cx="178" cy="-8" r="2" style="animation-duration:4.4s;animation-delay:-.5s"/>
+</g>
+<path d="M14 200C18 160 54 146 100 146C146 146 182 160 186 200Z" fill="#c8202f"/>
+<path d="M42 160C60 150 80 146 100 146C120 146 140 150 158 160" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+<g class="head">
+<circle cx="62" cy="100" r="7" fill="#f2bf98"/><circle cx="138" cy="100" r="7" fill="#f2bf98"/>
+<ellipse cx="100" cy="96" rx="38" ry="38" fill="#f6cba6"/>
+<path d="M59 102C56 148 78 174 100 174C122 174 144 148 141 102C133 118 118 125 100 125C82 125 67 118 59 102Z" fill="#fff" stroke="#cdd9e6" stroke-width="1.5"/>
+<ellipse cx="100" cy="137" rx="6" ry="4" fill="#9b3a3a"/>
+<circle cx="100" cy="115" r="7" fill="#ee9f8c"/>
+<ellipse cx="88" cy="124" rx="15" ry="8" fill="#fff" stroke="#cdd9e6" stroke-width="1.5" transform="rotate(-14 88 124)"/>
+<ellipse cx="112" cy="124" rx="15" ry="8" fill="#fff" stroke="#cdd9e6" stroke-width="1.5" transform="rotate(14 112 124)"/>
+<ellipse class="eye" cx="85" cy="104" rx="3.4" ry="4.4" fill="#1b2433"/>
+<ellipse class="eye" cx="115" cy="104" rx="3.4" ry="4.4" fill="#1b2433"/>
+<path d="M58 82C58 44 80 24 104 24C128 24 144 44 144 82Z" fill="#c8202f"/>
+<g class="tip"><path d="M104 26Q138 18 150 50" fill="none" stroke="#c8202f" stroke-width="22" stroke-linecap="round"/><circle cx="151" cy="56" r="11" fill="#fff" stroke="#cdd9e6" stroke-width="1.5"/></g>
+<rect x="50" y="72" width="100" height="23" rx="11.5" fill="#fff" stroke="#cdd9e6" stroke-width="1.5"/>
+</g></g>
+<circle cx="100" cy="100" r="96" fill="none" stroke="#c8202f" stroke-width="4"/>
+</svg>
+<h1>Secret Santa</h1>
+</header>
+
+<section id="home" class="card hidden">
+<h2>Your groups</h2>
+<p class="hint" id="gempty">No groups yet. Make one for your band, family, work, whoever.</p>
+<ul class="names" id="glist"></ul>
+<button class="btn full" id="new">New group</button>
+<button class="btn ghost full hidden" id="joinbtn">Join with a code</button>
+</section>
+
+<section id="setup" class="card hidden">
+<div class="top"><h2 id="stitle">New group</h2><button class="btn small ghost" id="sback">Back</button></div>
+<label for="ev">Group name</label>
+<input type="text" id="ev" maxlength="40" placeholder="e.g. Band, Family, Work">
+<div class="row">
+<div><label for="bud">Budget</label><input type="text" id="bud" placeholder="e.g. $25" maxlength="20"></div>
+<div><label for="dt">Gift swap date</label><input type="date" id="dt"></div>
+</div>
+<label class="chk hidden" id="liverow"><input type="checkbox" id="live"><span>Live group: everyone joins from their own phone with a code</span></label>
+<div id="namewrap"><label for="names">Names, one per line</label>
+<textarea id="names" placeholder="Adam&#10;Sam&#10;Jess&#10;Malika"></textarea>
+<p class="hint">At least 3 names. Nobody can draw themselves.</p></div>
+<p class="err" id="err" role="alert"></p>
+<button class="btn full" id="draw" style="margin-top:6px">Draw names</button>
+</section>
+
+<section id="join" class="card hidden">
+<div class="top"><h2>Join a group</h2><button class="btn small ghost" id="jback">Back</button></div>
+<label for="jcode">Group code</label>
+<input type="text" id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+<label for="jname">Your name</label>
+<input type="text" id="jname" maxlength="30" autocomplete="off">
+<p class="err" id="jerr" role="alert"></p>
+<button class="btn full" id="jgo" style="margin-top:6px">Join</button>
+</section>
+
+<section id="lobby" class="card hidden">
+<div class="top"><h2 id="lname"></h2><button class="btn small ghost" id="lbk">All groups</button></div>
+<p class="hint">Everyone opens this page, taps Join with a code, and enters:</p>
+<div class="code" id="lcode"></div>
+<p class="count" id="lcount"></p>
+<ul class="rl" id="lplayers"></ul>
+<p class="hint" id="lmsg"></p>
+<button class="btn full" id="ldraw">Draw names</button>
+</section>
+
+<section id="play" class="card hidden center">
+<div class="top"><h2 id="ptitle"></h2><button class="btn small ghost" id="pbk">All groups</button></div>
+<p class="big" id="pstat" style="font-size:1.1rem"></p>
+<button class="btn full hidden" id="pgo">Tap to see who you got</button>
+<div class="result hidden" id="presult">
+<p class="lead">You're buying a gift for</p>
+<div class="who" id="pwho"></div>
+<p class="meta" id="pmeta"></p>
+<button class="btn ghost full" id="phide">Hide it</button>
+</div>
+</section>
+
+<section id="list" class="card hidden">
+<div class="top"><h2 id="lt"></h2><button class="btn small ghost" id="lback">All groups</button></div>
+<p class="hint">Pass the phone around. Tap your own name, and only yours. Look at who you got, then hide it and hand the phone on.</p>
+<p class="count" id="count"></p>
+<ul class="names" id="nlist"></ul>
+<p class="center hint hidden" id="alldone" style="margin-top:18px;font-weight:600">Everyone has their person. Keep it secret until the swap.</p>
+</section>
+
+<section id="confirm" class="card hidden center">
+<h2 id="cq" style="font-size:1.5rem"></h2>
+<p class="hint">Make sure nobody else can see the screen.</p>
+<button class="btn full" id="cyes">Yes, show me</button>
+<button class="btn ghost full" id="cno">No, go back</button>
+</section>
+
+<section id="reveal" class="card hidden center">
+<p class="big" id="hi"></p><p class="hint" id="evname"></p>
+<button class="btn full" id="show">Tap to see who you got</button>
+<div class="result hidden" id="result">
+<p class="lead">You're buying a gift for</p>
+<div class="who" id="who"></div>
+<p class="meta" id="meta"></p>
+<button class="btn full" id="hide">Hide it and pass the phone</button>
+</div>
+</section>
+
+<div class="foot" id="foot"><span id="snow" aria-hidden="true">❄</span></div>
+</main>
+
+<div class="overlay hidden" id="opt" role="dialog" aria-modal="true" aria-label="Options">
+<div class="sheet">
+<div class="tabs"><button class="tab on" id="t1">Pairing</button><button class="tab" id="t2">Results</button></div>
+<div id="p1">
+<p class="hint">Used the next time you draw this group. Never saved, never shown to anyone.</p>
+<div id="pmsg" class="hint"></div>
+<div class="phead" id="phead"><span>Person</span><span>Must get</span><span>Won't get</span></div>
+<div id="prows"></div>
+<p class="status" id="pstatus"></p>
+<button class="btn small ghost" id="pclear" style="margin-top:14px">Clear all</button>
+</div>
+<div id="p2" class="hidden">
+<p class="hint" id="rhint"></p>
+<ul class="rl" id="rlist"></ul>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+<button class="btn small ghost" id="redraw">Redraw this group</button>
+<button class="btn small ghost" id="delg">Delete group</button>
+</div>
+</div>
+<div style="margin-top:18px"><button class="btn small" id="pdone">Done</button></div>
+</div>
+</div>
+
+<script>
+(function(){
+const DB='https://secret-santa-8a7cb-default-rtdb.firebaseio.com'; // Firebase Realtime Database for join codes
+const $=s=>document.querySelector(s),enc=new TextEncoder(),dec=new TextDecoder();
+const LIVE=!!DB,subtle=window.crypto&&crypto.subtle,RSA={name:'RSA-OAEP',hash:'SHA-256'};
+const api=async(m,p,b)=>{const r=await fetch(DB.replace(/\/$/,'')+p+'.json',{method:m,body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()};
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ',mkcode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>CH[x%24]).join('');
+/* saved on this phone only, lightly scrambled */
+const SK='bss_groups',LK=enc.encode('santa-phone-v6');
+const b64=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const ub64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+function mask(by){let h=2166136261;for(let i=0;i<LK.length;i++){h^=LK[i];h=Math.imul(h,16777619)}let a=h|0;const o=new Uint8Array(by.length);for(let i=0;i<by.length;i++){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;o[i]=by[i]^Math.floor(((t^t>>>14)>>>0)/4294967296*256)}return o}
+const save=()=>{try{localStorage.setItem(SK,b64(mask(enc.encode(JSON.stringify(S)))))}catch(e){}};
+function load(){try{const t=localStorage.getItem(SK);const v=t&&JSON.parse(dec.decode(mask(ub64(t))));if(v&&v.g){v.me=v.me||{};return v}return{g:[],me:{}}}catch(e){return{g:[],me:{}}}}
+let S=load(),players={},pc=null,rcv=null,cur=null,view='home',who=null,opened=false,timer=null,P={fixed:{},skip:{}};
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function solve(names,fixed,skip){const res={},used=new Set();const order=shuffle(names).sort((a,b)=>(fixed[b]?1:0)-(fixed[a]?1:0));
+function go(i){if(i===order.length)return true;const g=order[i];const c=fixed[g]?[fixed[g]]:shuffle(names);
+for(const r of c){if(r===g||used.has(r))continue;if(!fixed[g]&&skip[g]===r)continue;res[g]=r;used.add(r);if(go(i+1))return true;used.delete(r);delete res[g]}return false}
+return go(0)?res:null}
+
+const names=()=>{if(view==='lobby')return Object.values(players).map(p=>p.n||'').filter(Boolean);const seen=new Set(),o=[];$('#names').value.split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);o.push(n)}});return o};
+function cleanP(ns){const f={},s={};ns.forEach(n=>{if(P.fixed[n]&&ns.includes(P.fixed[n])&&P.fixed[n]!==n)f[n]=P.fixed[n];if(P.skip[n]&&ns.includes(P.skip[n])&&P.skip[n]!==n)s[n]=P.skip[n]});return{fixed:f,skip:s}}
+
+const V=['home','setup','join','lobby','play','list','confirm','reveal'];
+function show(id){view=id;V.forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));const f=id==='confirm'||id==='reveal';$('#foot').classList.toggle('hidden',f);$('#brand').classList.toggle('hidden',f);window.scrollTo(0,0)}
+
+/* groups */
+function home(){const ul=$('#glist');ul.innerHTML='';$('#gempty').classList.toggle('hidden',S.g.length>0);
+S.g.forEach(g=>{const li=document.createElement('li'),b=document.createElement('button');b.className='namebtn';
+const t=document.createElement('span');t.className='nm';t.textContent=g.name||'Secret Santa';
+const c=document.createElement('span');c.className='ck';c.textContent=g.live?'Live \u00b7 '+g.code:g.res?Object.keys(g.done).length+'/'+Object.keys(g.res).length+' looked':(g.names.length+' names');
+b.append(t,c);b.onclick=()=>openG(g);li.appendChild(b);ul.appendChild(li)});
+Object.keys(S.me).forEach(k=>{const li=document.createElement('li'),b=document.createElement('button');b.className='namebtn';const t=document.createElement('span');t.className='nm';t.textContent=S.me[k].g||k;const c=document.createElement('span');c.className='ck';c.textContent='Joined \u00b7 '+k;b.append(t,c);b.onclick=()=>play(k);li.appendChild(b);ul.appendChild(li)});
+$('#gempty').classList.toggle('hidden',S.g.length+Object.keys(S.me).length>0);$('#joinbtn').classList.toggle('hidden',!LIVE);cur=null;show('home')}
+function openG(g){cur=g;if(g.live)lobby();else if(g.res){renderList();show('list')}else toSetup()}
+function toSetup(){$('#stitle').textContent=S.g.includes(cur)?cur.name||'Group':'New group';$('#ev').value=cur.name;$('#bud').value=cur.b;$('#dt').value=cur.d;$('#names').value=cur.names.join('\n');P={fixed:{},skip:{}};$('#err').textContent='';$('#live').checked=false;$('#namewrap').classList.remove('hidden');$('#draw').textContent='Draw names';$('#liverow').classList.toggle('hidden',!LIVE||S.g.includes(cur));show('setup')}
+$('#new').onclick=()=>{cur={name:'',b:'',d:'',names:[],res:null,done:{}};toSetup()};
+function commit(){cur.name=$('#ev').value.trim();cur.b=$('#bud').value.trim();cur.d=$('#dt').value;cur.names=names();if(!S.g.includes(cur))S.g.push(cur);save()}
+$('#live').onchange=()=>{const l=$('#live').checked;$('#namewrap').classList.toggle('hidden',l);$('#draw').textContent=l?'Open lobby':'Draw names'};
+$('#sback').onclick=()=>{if(names().length||$('#ev').value.trim())commit();home()};
+$('#lback').onclick=home;
+
+$('#draw').onclick=async function(){const live=$('#live').checked,ns=names(),err=$('#err');err.textContent='';
+if(!$('#ev').value.trim()){err.textContent='Give the group a name.';return}
+if(live){if(!subtle){err.textContent='Open this page from its https address.';return}
+commit();if(!cur.code){this.disabled=true;try{let c;for(let i=0;i<6;i++){c=mkcode();if(!await api('GET','/g/'+c))break}
+await api('PUT','/g/'+c+'/meta',{n:cur.name,b:cur.b,d:cur.d});cur.code=c;cur.live=true;save()}catch(e){err.textContent='Couldn\u2019t reach the server. Check the Firebase address in the file.';this.disabled=false;return}this.disabled=false}
+players={};lobby();return}
+if(ns.length<3){err.textContent='Add at least 3 different names, one per line.';return}
+commit();const p=cleanP(ns);const res=solve(ns,p.fixed,p.skip)||solve(ns,{},{});
+if(!res){err.textContent='Something went wrong. Try again.';return}
+cur.res=res;cur.done={};save();renderList();show('list')};
+
+/* live groups */
+function lobby(){players={};$('#lname').textContent=cur.name;$('#lcode').textContent=cur.code;lobbyUI();show('lobby');refresh()}
+function lobbyUI(){const ul=$('#lplayers');ul.innerHTML='';const ids=Object.keys(players);
+ids.forEach(i=>{const li=document.createElement('li'),n=document.createElement('span');n.className='n';n.textContent=players[i].n||'';li.appendChild(n);ul.appendChild(li)});
+$('#lcount').textContent=cur.res?Object.keys(cur.res).length+' in the draw':ids.length+' joined';
+$('#ldraw').classList.toggle('hidden',!!cur.res);$('#ldraw').disabled=ids.length<3;
+$('#lmsg').textContent=cur.res?'Names drawn. Everyone opens their own result on their phone.':ids.length<3?'Waiting for at least 3 people.':'Ready when you are.'}
+async function refresh(){if(view!=='lobby'||!cur||!cur.code)return;try{const g=await api('GET','/g/'+cur.code);if(view==='lobby'){players=(g&&g.p)||{};lobbyUI()}}catch(e){}}
+$('#lbk').onclick=home;$('#pbk').onclick=home;$('#jback').onclick=home;
+$('#ldraw').onclick=async function(){const ids=Object.keys(players),ns=ids.map(i=>players[i].n),p=cleanP(ns);
+const res=solve(ns,p.fixed,p.skip)||solve(ns,{},{});if(!res)return;this.disabled=true;
+try{const out={};for(const i of ids){const k=await subtle.importKey('jwk',players[i].k,RSA,false,['encrypt']);out[i]=b64(new Uint8Array(await subtle.encrypt({name:'RSA-OAEP'},k,enc.encode(res[players[i].n]))))}
+await api('PATCH','/g/'+cur.code,{res:out,drawn:true});cur.res=res;cur.names=ns;cur.done={};save();lobbyUI()}
+catch(e){$('#lmsg').textContent='Couldn\u2019t save the draw. Check your connection and try again.';this.disabled=false}};
+
+/* joining */
+$('#joinbtn').onclick=()=>{$('#jerr').textContent='';show('join')};
+$('#jgo').onclick=async function(){const c=$('#jcode').value.trim().toUpperCase(),n=$('#jname').value.trim(),e=$('#jerr');e.textContent='';
+if(c.length!==4||!n){e.textContent='Enter the 4-letter code and your name.';return}
+if(!subtle){e.textContent='Open this page from its https address.';return}
+this.disabled=true;
+try{if(S.me[c]){play(c);return}const g=await api('GET','/g/'+c);
+if(!g||!g.meta){e.textContent='No group with that code.';return}
+if(g.drawn){e.textContent='That group has already been drawn.';return}
+if(Object.values(g.p||{}).some(p=>(p.n||'').toLowerCase()===n.toLowerCase())){e.textContent='Someone already has that name. Add an initial.';return}
+const kp=await subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+const id=Math.random().toString(36).slice(2,10);
+await api('PUT','/g/'+c+'/p/'+id,{n:n,k:await subtle.exportKey('jwk',kp.publicKey)});
+S.me[c]={id:id,n:n,priv:await subtle.exportKey('jwk',kp.privateKey),g:g.meta.n};save();play(c)}
+catch(x){e.textContent='Couldn\u2019t connect. Check your connection.'}finally{this.disabled=false}};
+function play(c){pc=c;rcv=null;$('#pgo').classList.add('hidden');$('#presult').classList.add('hidden');$('#ptitle').textContent=S.me[c].g||'';$('#pstat').textContent='';show('play');pull()}
+async function pull(){if(view!=='play'||!pc)return;const me=S.me[pc];
+try{const g=await api('GET','/g/'+pc);if(view!=='play')return;$('#ptitle').textContent=(g&&g.meta&&g.meta.n)||me.g;
+if(g&&g.res&&g.res[me.id]){if(!rcv){const k=await subtle.importKey('jwk',me.priv,RSA,false,['decrypt']);rcv=dec.decode(await subtle.decrypt({name:'RSA-OAEP'},k,ub64(g.res[me.id])));$('#pwho').textContent=rcv;
+const m=g.meta||{},bits=[];if(m.b)bits.push('Budget: '+m.b);if(m.d){const dt=new Date(m.d+'T12:00:00');if(!isNaN(dt))bits.push('Swap on '+dt.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}$('#pmeta').textContent=bits.join('. ')}
+$('#pstat').textContent='Hi '+me.n+'! Your Secret Santa is ready.';if($('#presult').classList.contains('hidden'))$('#pgo').classList.remove('hidden')}
+else $('#pstat').textContent='You\u2019re in, '+me.n+'. Waiting for the host to draw ('+Object.keys((g&&g.p)||{}).length+' joined).'}catch(e){}}
+$('#pgo').onclick=()=>{$('#pgo').classList.add('hidden');$('#presult').classList.remove('hidden')};
+$('#phide').onclick=()=>{$('#presult').classList.add('hidden');$('#pgo').classList.remove('hidden')};
+setInterval(()=>{if(view==='lobby')refresh();else if(view==='play'&&!rcv)pull()},3000);
+
+/* pass the phone */
+const sorted=()=>Object.keys(cur.res).sort((a,b)=>a.localeCompare(b));
+function renderList(){const ul=$('#nlist');ul.innerHTML='';$('#lt').textContent=cur.name;const all=sorted(),d=all.filter(g=>cur.done[g]).length;
+$('#count').textContent=d+' of '+all.length+' have looked';$('#alldone').classList.toggle('hidden',d<all.length);
+all.forEach(g=>{const li=document.createElement('li'),b=document.createElement('button');b.className='namebtn';
+const t=document.createElement('span');t.className='nm';t.textContent=g;b.appendChild(t);
+if(cur.done[g]){b.disabled=true;const c=document.createElement('span');c.className='ck';c.textContent='\u2713 done';b.appendChild(c)}else b.onclick=()=>{who=g;$('#cq').textContent='Are you '+g+'?';show('confirm')};
+li.appendChild(b);ul.appendChild(li)})}
+$('#cno').onclick=()=>{who=null;show('list')};
+$('#cyes').onclick=()=>{const g=who;if(!g||!cur.res[g]){show('list');return}opened=false;
+$('#hi').textContent='Hi '+g+'!';$('#evname').textContent=cur.name;$('#who').textContent=cur.res[g];
+const bits=[];if(cur.b)bits.push('Budget: '+cur.b);if(cur.d){const dt=new Date(cur.d+'T12:00:00');if(!isNaN(dt))bits.push('Swap on '+dt.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}
+$('#meta').textContent=bits.join('. ');$('#show').classList.remove('hidden');$('#result').classList.add('hidden');show('reveal')};
+$('#show').onclick=function(){if(opened)return;opened=true;this.classList.add('hidden');$('#result').classList.remove('hidden');clearTimeout(timer);timer=setTimeout(()=>finish(true),25000)};
+function finish(mark){clearTimeout(timer);if(view!=='reveal')return;if(mark&&opened&&who){cur.done[who]=true;save()}
+$('#who').textContent='';$('#meta').textContent='';$('#hi').textContent='';$('#result').classList.add('hidden');who=null;opened=false;renderList();show('list')}
+$('#hide').onclick=()=>finish(true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='reveal')finish(true)});
+
+/* hidden panel: 5 quick taps on the snowflake */
+let taps=[];
+$('#snow').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(t=>n-t<2200);taps.push(n);if(taps.length>=5){taps=[];$('#opt').classList.remove('hidden');tab(cur&&cur.res?2:(view==='setup'||view==='lobby')?1:2)}});
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const opts=(ex,sel)=>'<option value="">Anyone</option>'+names().filter(n=>n!==ex).map(n=>'<option value="'+esc(n)+'"'+(sel===n?' selected':'')+'>'+esc(n)+'</option>').join('');
+function tab(n){$('#p1').classList.toggle('hidden',n!==1);$('#p2').classList.toggle('hidden',n!==2);$('#t1').classList.toggle('on',n===1);$('#t2').classList.toggle('on',n===2);n===1?pairing():results()}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+const close=()=>$('#opt').classList.add('hidden');
+function pairing(){const ns=(view==='setup'||view==='lobby')?names():[],w=$('#prows');w.innerHTML='';$('#pstatus').textContent='';const few=ns.length<3;
+$('#pmsg').textContent=view!=='setup'?'Open a group\u2019s setup page first.':few?'Type the names first.':'';
+$('#phead').classList.toggle('hidden',few);$('#pclear').classList.toggle('hidden',few);if(few)return;
+ns.forEach(n=>{const r=document.createElement('div');r.className='prow';const nm=document.createElement('strong');nm.textContent=n;
+const a=document.createElement('select'),b=document.createElement('select');a.innerHTML=opts(n,P.fixed[n]);b.innerHTML=opts(n,P.skip[n]);
+a.onchange=()=>{a.value?P.fixed[n]=a.value:delete P.fixed[n];check()};b.onchange=()=>{b.value?P.skip[n]=b.value:delete P.skip[n];check()};
+r.append(nm,a,b);w.appendChild(r)});check()}
+function check(){const ns=names(),p=cleanP(ns),st=$('#pstatus'),v=Object.values(p.fixed);
+if(new Set(v).size!==v.length){st.textContent='Two people can\u2019t get the same person.';st.className='status bad';return}
+let ok=false;for(let i=0;i<12&&!ok;i++)ok=!!solve(ns,p.fixed,p.skip);
+st.textContent=ok?'Works. The next draw will follow this.':'Can\u2019t be done with these. The draw will ignore all of it.';st.className='status '+(ok?'ok':'bad')}
+$('#pclear').onclick=()=>{P={fixed:{},skip:{}};pairing()};
+
+function results(){const ul=$('#rlist');ul.innerHTML='';const has=cur&&cur.res;$('#redraw').classList.toggle('hidden',!has||cur.live);$('#delg').classList.toggle('hidden',!cur||!S.g.includes(cur));
+$('#rhint').textContent=has?cur.name+'. Only you can see this. It never shows on the pass-around screens.':'Open a group that has been drawn to see its results.';if(!has)return;
+sorted().forEach(g=>{const li=document.createElement('li'),n=document.createElement('span');n.className='n';const ar=document.createElement('span');ar.className='arrow';ar.textContent='\u2192';n.append(g,ar,cur.res[g]);
+if(cur.done[g]){const d=document.createElement('span');d.className='dn';d.textContent='\u2713 looked';n.appendChild(d)}li.appendChild(n);
+if(cur.done[g]){const b=document.createElement('button');b.className='btn small ghost';b.textContent='Let them look again';b.onclick=()=>{delete cur.done[g];save();renderList();results()};li.appendChild(b)}
+ul.appendChild(li)})}
+function two(btn,label,fn){let a=0;btn.onclick=()=>{if(!a){a=1;btn.textContent='Tap again to confirm';setTimeout(()=>{a=0;btn.textContent=label},3500);return}a=0;btn.textContent=label;fn()}}
+two($('#redraw'),'Redraw this group',()=>{cur.res=null;cur.done={};save();close();toSetup()});
+two($('#delg'),'Delete group',()=>{if(cur.live&&cur.code)api('DELETE','/g/'+cur.code).catch(()=>{});S.g=S.g.filter(x=>x!==cur);save();close();home()});
+$('#pdone').onclick=close;
+$('#opt').addEventListener('click',e=>{if(e.target.id==='opt')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+home();
+})();
+</script>
+</body>
+</html>
